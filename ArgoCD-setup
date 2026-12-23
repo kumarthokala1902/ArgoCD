@@ -1,0 +1,243 @@
+# Argo CD Installation on Kubernetes – Step-by-Step
+
+## Prerequisites
+
+- Kubernetes cluster running.
+- kubectl configured.
+- Working kubeconfig.
+- CoreDNS available.
+- Internet connectivity.
+
+## Step 1: Verify Kubernetes
+
+```bash
+kubectl get nodes
+kubectl cluster-info
+kubectl get namespaces
+```
+
+## Step 2: Create Argo CD Namespace
+
+```bash
+kubectl create namespace argocd
+```
+
+## Step 3: Install Argo CD
+
+Official installation manifest:
+
+```bash
+kubectl apply -n argocd --server-side --force-conflicts \
+-f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+```
+
+Note: For production, pin the installation manifest to a tested Argo CD release rather than following the moving stable branch.
+
+## Step 4: Verify Argo CD Pods
+
+```bash
+kubectl get pods -n argocd
+kubectl get deployments -n argocd
+kubectl get services -n argocd
+```
+
+Wait for the server:
+
+```bash
+kubectl rollout status deployment/argocd-server -n argocd
+```
+
+## Step 5: Access Argo CD UI
+
+```bash
+kubectl port-forward svc/argocd-server -n argocd 8080:443
+```
+
+Browser URL:
+
+```text
+https://localhost:8080
+```
+
+Keep port forwarding active.
+
+## Step 6: Retrieve Admin Password
+
+```bash
+argocd admin initial-password -n argocd
+```
+
+Alternative:
+
+```bash
+kubectl get secret argocd-initial-admin-secret \
+-n argocd \
+-o jsonpath="{.data.password}" | base64 -d
+```
+
+Default username:
+
+```text
+admin
+```
+
+## Step 7: Install Argo CD CLI
+
+macOS:
+
+```bash
+brew install argocd
+```
+
+Verify:
+
+```bash
+argocd version --client
+```
+
+## Step 8: Login
+
+```bash
+argocd login localhost:8080 --insecure
+```
+
+Change password:
+
+```bash
+argocd account update-password
+```
+
+Delete initial password secret after changing it:
+
+```bash
+kubectl delete secret argocd-initial-admin-secret -n argocd
+```
+
+## Step 9: Deploy First Application
+
+Create guestbook-app.yaml:
+
+```yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name: guestbook
+  namespace: argocd
+
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/argoproj/argocd-example-apps.git
+    targetRevision: HEAD
+    path: guestbook
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: guestbook
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+
+    syncOptions:
+      - CreateNamespace=true
+```
+
+Apply:
+
+```bash
+kubectl apply -f guestbook-app.yaml
+```
+
+## Step 10: Verify Application
+
+```bash
+kubectl get applications -n argocd
+argocd app list
+argocd app get guestbook
+kubectl get pods -n guestbook
+kubectl get svc -n guestbook
+```
+
+## Step 11: Important Commands
+
+```bash
+# List Applications
+argocd app list
+
+# Application details
+argocd app get guestbook
+
+# Sync application
+argocd app sync guestbook
+
+# Compare Git and cluster
+argocd app diff guestbook
+
+# Refresh application
+argocd app refresh guestbook
+
+# View deployment history
+argocd app history guestbook
+
+# Delete Application
+argocd app delete guestbook
+```
+
+## Step 12: Troubleshooting
+
+```bash
+# Check all Argo CD Pods
+kubectl get pods -n argocd
+
+# Describe problematic Pod
+kubectl describe pod POD_NAME -n argocd
+
+# Check logs
+kubectl logs POD_NAME -n argocd
+
+# Check events
+kubectl get events -n argocd --sort-by=.metadata.creationTimestamp
+
+# Check application status
+argocd app get guestbook
+
+# Check repository connection
+argocd repo list
+```
+
+## Architecture
+
+```text
+GitHub Repository
+       |
+       v
+Argo CD Repo Server
+       |
+       v
+Application Controller
+       |
+       v
+Kubernetes API Server
+       |
+       v
+Deployments / Services / Pods
+```
+
+## Important Notes
+
+1. Git is the source of truth.
+2. Argo CD monitors Git repositories.
+3. Application CRD defines source and destination.
+4. Auto Sync applies Git changes automatically.
+5. Self-Heal corrects manual cluster drift.
+6. Prune removes resources deleted from Git.
+7. Port forwarding is suitable for local learning.
+8. Use TLS, RBAC, secure authentication and restricted network access for production.
+9. Never commit GitHub tokens or Argo CD passwords to Git.
+10. Do not expose the admin account publicly.
+
+Official documentation: https://argo-cd.readthedocs.io/en/stable/getting_started/
