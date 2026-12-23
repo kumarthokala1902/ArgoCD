@@ -1,0 +1,448 @@
+# Argo CD – Complete Interview Cheat Sheet & YAML Templates
+
+## 1. What is Argo CD?
+
+Argo CD is a declarative GitOps Continuous Delivery tool for Kubernetes.
+
+**Core principle:** Git is the source of truth.
+
+- Desired state → Git repository.
+- Actual state → Kubernetes cluster.
+- Argo CD → Continuously compares and reconciles them.
+
+## 2. Argo CD architecture
+
+| Component | Responsibility |
+|---|---|
+| API Server | UI, API and authentication |
+| Repo Server | Fetches Git repositories and generates manifests |
+| Application Controller | Compares desired and live states; reconciles resources |
+| Redis | Caching |
+| Dex | Optional identity federation |
+| Application CRD | Connects Git source and Kubernetes destination |
+
+**Remember:** Repo Server prepares manifests. Application Controller manages synchronization.
+
+## 3. Important terminology
+
+| Term | Meaning |
+|---|---|
+| GitOps | Git as the source of truth |
+| Application | Git-to-Kubernetes deployment definition |
+| Sync | Apply desired configuration |
+| Auto Sync | Automatically sync Git changes |
+| Self-Heal | Correct manual cluster drift |
+| Prune | Delete resources removed from Git |
+| Refresh | Recalculate application state |
+| Hard Refresh | Refresh including manifest generation cache |
+| OutOfSync | Git and cluster differ |
+| Synced | Desired and live state match |
+| Healthy | Resources are functioning according to health checks |
+| App of Apps | Parent Application manages child Applications |
+| ApplicationSet | Automatically generates Applications |
+| Repository | Git source containing manifests |
+| Target Revision | Git branch, tag or commit |
+| Destination | Kubernetes cluster and namespace |
+
+## 4. Auto Sync vs Self-Heal vs Prune
+
+```yaml
+syncPolicy:
+  automated:
+    prune: true
+    selfHeal: true
+```
+
+- Auto Sync: Automatically applies Git changes.
+- Prune: Deletes managed resources removed from Git.
+- Self-Heal: Reverts manual cluster modifications.
+
+Important: Auto Sync and Self-Heal are not the same.
+
+## 5. Reusable Argo CD Application YAML
+
+Save this as:
+
+`argocd/application.yaml`
+
+```yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name: my-app
+  namespace: argocd
+
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/USERNAME/REPOSITORY.git
+    targetRevision: main
+    path: kubernetes/my-app
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: my-app
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+
+    syncOptions:
+      - CreateNamespace=true
+```
+
+### Understand each field
+
+| Field | Purpose |
+|---|---|
+| apiVersion | Argo CD Application API version |
+| kind | Application resource |
+| metadata.name | Application name |
+| metadata.namespace | Namespace where Argo CD Application resides |
+| project | Argo CD project |
+| repoURL | Git repository URL |
+| targetRevision | Branch, tag or commit |
+| path | Folder containing Kubernetes manifests |
+| destination.server | Kubernetes cluster API endpoint |
+| destination.namespace | Target namespace |
+| automated | Enables automated synchronization |
+| prune | Deletes removed resources |
+| selfHeal | Corrects live drift |
+| CreateNamespace | Creates target namespace if missing |
+
+**Remember:** `metadata.namespace` and `destination.namespace` are different.
+
+- First: Where the Argo CD Application object lives.
+- Second: Where your application workloads are deployed.
+
+## 6. App of Apps YAML
+
+Use this pattern when managing multiple applications.
+
+Repository structure:
+
+```text
+gitops/
+├── applications/
+│   ├── frontend.yaml
+│   ├── backend.yaml
+│   └── payment.yaml
+│
+└── root-app.yaml
+```
+
+Parent Application:
+
+```yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name: root-app
+  namespace: argocd
+
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/USERNAME/gitops.git
+    targetRevision: main
+    path: applications
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+```
+
+The parent Application monitors the `applications` directory, where child Application definitions are stored.
+
+## 7. ApplicationSet YAML template
+
+Use ApplicationSet when you want to automatically generate multiple Applications.
+
+Example using a list generator:
+
+```yaml
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+
+metadata:
+  name: microservices
+  namespace: argocd
+
+spec:
+  generators:
+    - list:
+        elements:
+          - service: frontend
+          - service: backend
+          - service: payment
+
+  template:
+    metadata:
+      name: '{{service}}'
+
+    spec:
+      project: default
+
+      source:
+        repoURL: https://github.com/USERNAME/REPOSITORY.git
+        targetRevision: main
+        path: 'services/{{service}}'
+
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{service}}'
+
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+
+        syncOptions:
+          - CreateNamespace=true
+```
+
+This generates three Applications:
+
+- frontend
+- backend
+- payment
+
+**Interview difference:**
+
+- App of Apps: Parent Application manages child Application manifests.
+- ApplicationSet: Generator creates Applications from templates.
+
+## 8. Important Argo CD commands
+
+### Application management
+
+```bash
+# List applications
+argocd app list
+
+# Application details
+argocd app get my-app
+
+# Synchronize application
+argocd app sync my-app
+
+# Refresh application
+argocd app refresh my-app
+
+# Hard refresh
+argocd app get my-app --hard-refresh
+
+# Application history
+argocd app history my-app
+```
+
+### Kubernetes commands
+
+```bash
+# List applications
+kubectl get applications -n argocd
+
+# Describe application
+kubectl describe application my-app -n argocd
+
+# Application YAML
+kubectl get application my-app -n argocd -o yaml
+
+# Check Pods
+kubectl get pods -A
+
+# Check Deployments
+kubectl get deployments -A
+
+# Check events
+kubectl get events -n argocd --sort-by=.metadata.creationTimestamp
+```
+
+### Login and repository
+
+```bash
+# Login
+argocd login SERVER_ADDRESS
+
+# Add repository
+argocd repo add REPOSITORY_URL
+
+# Repository list
+argocd repo list
+```
+
+## 9. Real-world troubleshooting scenarios
+
+### Scenario 1: Application shows OutOfSync
+
+Possible reasons:
+- Manual Kubernetes changes.
+- Git changes not synchronized.
+- Configuration differences.
+- Resource drift.
+
+Commands:
+
+```bash
+argocd app get my-app
+argocd app diff my-app
+argocd app sync my-app
+```
+
+### Scenario 2: Manual replica changes keep reverting
+
+Reason: Self-Heal is enabled.
+
+Correct approach:
+
+1. Update replicas in Git.
+2. Commit changes.
+3. Push to GitHub.
+4. Let Argo CD synchronize.
+
+### Scenario 3: Application is Synced but Degraded
+
+Possible reasons:
+- Application container is crashing.
+- Readiness probe failing.
+- Deployment unavailable.
+- Service dependency failure.
+
+Commands:
+
+```bash
+kubectl get pods -n my-app
+kubectl describe pods -n my-app
+kubectl logs POD_NAME -n my-app
+kubectl get events -n my-app
+```
+
+### Scenario 4: Application is not synchronizing
+
+Check:
+
+```bash
+argocd app get my-app
+argocd app diff my-app
+argocd repo list
+```
+
+Also verify:
+- Repository credentials.
+- Git branch.
+- Manifest path.
+- Kubernetes destination.
+- Project permissions.
+
+### Scenario 5: Wrong deployment configuration
+
+Recommended GitOps rollback:
+
+```bash
+git revert COMMIT_ID
+git push origin main
+```
+
+Argo CD then synchronizes the reverted configuration.
+
+**Important:** Automated sync does not automatically roll back a failed deployment. Use Git revert to restore the previous desired configuration.
+
+## 10. Most important interview questions
+
+1. What is GitOps?
+2. Explain Argo CD architecture.
+3. What is an Argo CD Application?
+4. What is the difference between Argo CD and Jenkins?
+5. What happens when Git and Kubernetes configurations differ?
+6. Explain Self-Heal.
+7. Explain Prune.
+8. What is the difference between Sync and Refresh?
+9. What is App of Apps?
+10. What is ApplicationSet?
+11. How do you deploy multiple microservices?
+12. How do you roll back a deployment?
+13. What is the difference between Synced and Healthy?
+14. How do you troubleshoot OutOfSync?
+15. How does Argo CD authenticate with GitHub?
+16. Can Argo CD deploy to multiple Kubernetes clusters?
+17. What is an Argo CD Project?
+18. What happens if a Git repository becomes unavailable?
+19. How do you handle secrets in GitOps?
+20. What is the difference between Continuous Integration and Continuous Delivery?
+
+## 11. Jenkins vs Argo CD
+
+| Jenkins | Argo CD |
+|---|---|
+| CI/CD automation server | GitOps CD tool |
+| Builds applications | Deploys Kubernetes manifests |
+| Runs tests | Reconciles desired state |
+| Builds Docker images | Synchronizes resources |
+| Pushes images to registry | Deploys specified image versions |
+| Pipeline-based | Declarative GitOps |
+
+Typical workflow:
+
+```text
+Developer
+    |
+    v
+GitHub Source Code
+    |
+    v
+Jenkins Pipeline
+    |
+    v
+Build + Test + SonarQube
+    |
+    v
+Docker Image
+    |
+    v
+Docker Hub / ECR
+    |
+    v
+Update Kubernetes Manifest in Git
+    |
+    v
+Argo CD
+    |
+    v
+Kubernetes Cluster
+```
+
+## 12. Final revision – 10 things to remember
+
+1. Git is the source of truth.
+2. Application connects Git to Kubernetes.
+3. Repo Server generates manifests.
+4. Application Controller reconciles resources.
+5. Auto Sync applies Git changes automatically.
+6. Self-Heal corrects live-cluster drift.
+7. Prune removes resources deleted from Git.
+8. App of Apps manages child Applications.
+9. ApplicationSet generates Applications.
+10. Git revert is the recommended GitOps rollback approach.
+
+---
+
+**My CKA + DevOps practice target:**
+
+- Practice one Application YAML daily.
+- Deploy two or three microservices.
+- Configure Auto Sync, Prune and Self-Heal.
+- Break deployments deliberately and troubleshoot.
+- Practise App of Apps and ApplicationSet.
+- Explain the architecture without looking at notes.
+
+**Golden rule: Git defines what should run. Argo CD works to make Kubernetes match it.**
