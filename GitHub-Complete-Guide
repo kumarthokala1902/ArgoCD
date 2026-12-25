@@ -1,0 +1,712 @@
+1. Git fundamentals — beginner level
+Priority 1
+A. Version control concepts
+- [ ] What is Version Control System (VCS)?
+- [x] What is Git?
+- [x] Why do we need Git?
+- [ ] Git vs GitHub
+- [ ] Centralized vs Distributed VCS
+- [ ] Advantages of Distributed Version Control
+- [ ] Git architecture and workflow
+- [ ] Local repository vs Remote repository
+- [ ] Working directory vs Staging area vs Repository
+- [ ] What is a commit?
+- [ ] What is a branch?
+- [ ] What is HEAD?
+- [x] What is a detached HEAD?
+- [ ] What is a Git repository?
+- [ ] What is .git directory?
+B. Installation and configuration
+- [ ] Install Git on Linux, Windows and macOS
+- [ ] Check Git version
+- [ ] Configure username and email
+- [ ] Global vs local Git configuration
+- [ ] Git configuration levels: system, global, local, worktree
+- [ ] Configure default editor
+- [ ] Configure default branch
+- [ ] Configure aliases
+- [ ] Configure line endings (LF vs CRLF)
+- [ ] Git help and manual pages
+Commands:
+git --version
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+
+git config --list
+git config --global init.defaultBranch main
+git config --global core.editor vim
+
+git help
+git help commit
+
+
+C. Basic Git commands
+- [ ] git init
+- [ ] git clone
+- [ ] git status
+- [ ] git add
+- [ ] git commit
+- [ ] git log
+- [ ] git show
+- [ ] git diff
+- [ ] git rm
+- [ ] git mv
+- [ ] git restore
+- [ ] git clean
+- [ ] git ignore
+- [ ] git blame
+Practice understanding:
+git init
+git status
+git add .
+git commit -m "Initial commit"
+
+git log --oneline
+git show HEAD
+git diff
+git diff --staged
+
+
+2. Git branching and merging — intermediate level
+Priority 1
+This is one of the most important areas for interviews.
+A. Branching
+- [ ] What is branching?
+- [ ] How Git branches work internally
+- [ ] Create a branch
+- [ ] List branches
+- [ ] Switch branches
+- [ ] Rename branches
+- [ ] Delete branches
+- [ ] Local vs remote branches
+- [ ] Track remote branches
+- [ ] Upstream branch
+- [ ] Branch pointers
+- [ ] HEAD pointer
+- [ ] Detached HEAD state
+Commands:
+git branch
+git branch feature-login
+git switch feature-login
+git switch -c feature-payment
+
+git branch -a
+git branch -r
+git branch -m old-name new-name
+git branch -d feature-login
+git branch -D feature-login
+
+
+B. Merging
+- [ ] What is merging?
+- [ ] Fast-forward merge
+- [ ] Three-way merge
+- [ ] Recursive/ort merge strategies
+- [ ] Merge conflicts
+- [ ] How to resolve merge conflicts
+- [ ] Merge abort
+- [ ] Merge commit
+- [ ] Squash merge
+- [ ] Octopus merge (concept)
+- [ ] Merge vs rebase
+Commands:
+git merge feature-login
+git merge --no-ff feature-login
+git merge --squash feature-login
+git merge --abort
+
+
+C. Rebasing
+- [ ] What is Git rebase?
+- [ ] How rebase works internally
+- [ ] Rebase vs merge
+- [ ] Interactive rebase
+- [ ] Rebase conflicts
+- [ ] Rebase abort
+- [ ] Rebase continue
+- [ ] Rebase skip
+- [ ] Rebase onto
+- [ ] Golden rule of rebasing
+- [ ] Why rewriting shared history is dangerous
+Commands:
+git rebase main
+git rebase -i HEAD~3
+git rebase --continue
+git rebase --abort
+git rebase --skip
+git rebase --onto main feature-a feature-b
+
+
+FAANG interview question: A developer has made five commits, but the team wants one clean commit before merging. How would you do it?
+
+Expected topic: Interactive rebase and squash.
+3. Git remote operations and collaboration
+Priority 1
+A. Remote repositories
+- [ ] What is origin?
+- [ ] What is upstream?
+- [ ] Add remote repository
+- [ ] Remove remote repository
+- [ ] Rename remote
+- [ ] List remotes
+- [ ] Fetch vs pull
+- [ ] Pull vs clone
+- [ ] Push vs fetch
+- [ ] Push rejected errors
+- [ ] Non-fast-forward errors
+- [ ] Tracking branches
+- [ ] Upstream tracking configuration
+Commands:
+git remote -v
+git remote add origin URL
+git remote add upstream URL
+git remote remove origin
+git remote rename origin github
+
+git fetch origin
+git pull origin main
+git push origin main
+git push -u origin feature-login
+
+
+B. Authentication
+- [ ] HTTPS authentication
+- [ ] SSH authentication
+- [ ] SSH key generation
+- [ ] Public key vs private key
+- [ ] SSH agent
+- [ ] GitHub Personal Access Tokens (PAT)
+- [ ] Fine-grained vs classic PATs
+- [ ] Credential helpers
+- [ ] Authentication troubleshooting
+- [ ] Deploy keys
+- [ ] GitHub Apps authentication (concept)
+Commands:
+ssh-keygen -t ed25519 -C "you@example.com"
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519
+
+ssh -T git@github.com
+git remote -v
+
+
+C. Collaborative workflows
+- [ ] Centralized workflow
+- [ ] Feature branch workflow
+- [ ] GitHub flow
+- [ ] Gitflow workflow
+- [ ] Forking workflow
+- [ ] Fork vs clone
+- [ ] Fork synchronization
+- [ ] Pull request workflow
+- [ ] Code reviews
+- [ ] Release branches
+- [ ] Hotfix branches
+- [ ] Trunk-based development
+- [ ] Commit conventions
+- [ ] Semantic versioning
+Understand when to use each workflow rather than simply memorizing definitions.
+4. Undoing changes and Git recovery
+Priority 1
+This section is extremely important for DevOps troubleshooting.
+Command	Purpose
+git restore	Restore working-tree files
+git reset	Move HEAD and optionally change index/worktree
+git revert	Create a commit that reverses changes
+git checkout	Legacy switching/restoration command
+git clean	Remove untracked files
+git reflog	Inspect recent reference movements
+git cherry-pick	Apply selected commits
+Topics to master:
+- [ ] Soft reset
+- [ ] Mixed reset
+- [ ] Hard reset
+- [ ] Reset vs revert
+- [ ] Undo last commit
+- [ ] Undo staged changes
+- [ ] Undo unstaged changes
+- [ ] Recover deleted branches
+- [ ] Recover lost commits
+- [ ] Recover from accidental hard reset
+- [ ] Reflog expiration (concept)
+- [ ] Cherry-pick single commit
+- [ ] Cherry-pick multiple commits
+- [ ] Cherry-pick conflicts
+- [ ] Abort cherry-pick
+- [ ] Stash changes
+- [ ] Stash pop vs apply
+- [ ] Stash list and drop
+- [ ] Stash conflicts
+Practice:
+git reset --soft HEAD~1
+git reset --mixed HEAD~1
+git reset --hard HEAD~1
+
+git revert HEAD
+git reflog
+git cherry-pick <commit-id>
+
+git stash
+git stash list
+git stash apply
+git stash pop
+
+
+Important interview scenario: You accidentally pushed a bad commit to a shared production branch. How do you safely undo it?
+
+Understand why git revert is generally safer than rewriting shared history with git reset.
+5. Git internals — advanced level
+Priority 2 — FAANG depth
+This is where you move beyond being someone who knows Git commands.
+A. Git object model
+Understand these four core objects:
+1. Blob
+2. Tree
+3. Commit
+4. Tag
+Topics:
+- [ ] How Git stores data
+- [ ] Content-addressable storage
+- [ ] SHA-1 object IDs and SHA-256 repository support
+- [ ] Blob vs Tree
+- [ ] Commit object structure
+- [ ] Parent commit references
+- [ ] Annotated vs lightweight tags
+- [ ] Git object database
+- [ ] Loose objects
+- [ ] Packfiles
+- [ ] Delta compression
+- [ ] Object hashing
+B. Git internal directories
+Understand:
+.git/
+├── HEAD
+├── config
+├── description
+├── index
+├── objects/
+├── refs/
+│   ├── heads/
+│   ├── remotes/
+│   └── tags/
+├── logs/
+├── hooks/
+└── packed-refs
+
+
+Topics:
+- [ ] What is .git/HEAD?
+- [ ] What is .git/index?
+- [ ] What are refs?
+- [ ] What is the Git index?
+- [ ] How Git stores commits
+- [ ] How Git identifies file changes
+- [ ] How Git tracks branches
+- [ ] How Git maintains history
+- [ ] What is the working tree?
+- [ ] What is the object database?
+C. Advanced Git commands
+git cat-file -p <hash>
+git hash-object <file>
+git ls-tree HEAD
+git ls-files
+git rev-parse HEAD
+git show-ref
+git count-objects -v
+git fsck
+git gc
+git prune
+git pack-refs
+
+
+Be prepared to explain what happens internally when you execute:
+git add file.txt
+git commit -m "Update file"
+git push origin main
+
+
+6. Advanced Git operations
+Priority 2
+A. History inspection
+- [ ] git log advanced options
+- [ ] git log --graph
+- [ ] git log --oneline --all
+- [ ] git log --author
+- [ ] git log --since and --until
+- [ ] git log -S (pickaxe search)
+- [ ] git log -- path/to/file
+- [ ] git show
+- [ ] git diff
+- [ ] git diff HEAD
+- [ ] git diff branch1..branch2
+- [ ] git blame
+- [ ] git shortlog
+- [ ] git describe
+B. Advanced investigation and debugging
+- [ ] git bisect — identify the commit that introduced a bug.
+- [ ] git blame — identify who last changed a line.
+- [ ] git grep — search tracked source files.
+- [ ] git log -S — find commits that added or removed specific text.
+- [ ] git log -G — search commits using a regular expression.
+- [ ] git fsck — inspect repository object integrity.
+- [ ] git reflog — recover previous HEAD positions.
+Example: Find which commit introduced a production bug.
+git bisect start
+git bisect bad
+git bisect good <known-good-commit>
+
+# Test the application at each selected commit.
+
+git bisect good
+git bisect bad
+git bisect reset
+
+
+C. Advanced repository management
+- [ ] Git submodules
+- [ ] Git subtree
+- [ ] Monorepos vs polyrepos
+- [ ] Sparse checkout
+- [ ] Shallow clone
+- [ ] Partial clone
+- [ ] Git worktrees
+- [ ] Git LFS (Large File Storage)
+- [ ] Repository garbage collection
+- [ ] Git hooks
+- [ ] Git attributes (.gitattributes)
+- [ ] Git configuration scopes
+- [ ] Large repository optimization
+Commands to practice:
+git submodule add <repository-url>
+git submodule update --init --recursive
+
+git worktree add ../feature feature-branch
+git worktree list
+
+git clone --depth 1 <repository-url>
+git sparse-checkout init --cone
+git sparse-checkout set src/
+
+
+D. Advanced Git concepts
+- [ ] Git plumbing vs porcelain commands
+- [ ] Git protocols: Local, HTTP(S), SSH
+- [ ] Refspecs
+- [ ] Git namespaces
+- [ ] Replace refs
+- [ ] Grafts (legacy concept)
+- [ ] Notes
+- [ ] Signed commits and tags
+- [ ] GPG signing
+- [ ] Git hooks: client-side and server-side
+- [ ] Pre-commit and commit-msg hooks
+- [ ] git rerere — reuse recorded conflict resolutions
+- [ ] git filter-repo — repository history rewriting
+- [ ] Force push vs force-with-lease
+Example:
+git push --force-with-lease origin feature-branch
+
+
+Understand why this is generally safer than:
+git push --force
+
+
+7. GitHub — complete platform knowledge
+Priority 1
+Git is the version control system. GitHub is the platform that hosts repositories and provides collaboration, automation, security and project-management features. 
+GitHub Docs+1
+
+A. GitHub fundamentals
+- [ ] Create a GitHub account
+- [ ] Create repositories
+- [ ] Public vs private repositories
+- [ ] Repository initialization
+- [ ] README.md
+- [ ] LICENSE
+- [ ] .gitignore
+- [ ] GitHub Markdown
+- [ ] Repository settings
+- [ ] Repository visibility
+- [ ] Repository cloning
+- [ ] Repository archiving
+- [ ] Repository transfer
+- [ ] Repository deletion
+- [ ] Releases and tags
+- [ ] GitHub Pages
+- [ ] GitHub CLI (gh)
+B. Pull requests (extremely important)
+- [ ] What is a pull request?
+- [ ] Create a pull request
+- [ ] Draft pull requests
+- [ ] Review pull requests
+- [ ] Approve changes
+- [ ] Request changes
+- [ ] Resolve review comments
+- [ ] Merge pull requests
+- [ ] Close pull requests
+- [ ] Reopen pull requests
+- [ ] Squash and merge
+- [ ] Merge commit
+- [ ] Rebase and merge
+- [ ] Compare branches
+- [ ] Resolve conflicts in PRs
+- [ ] PR templates
+- [ ] Stacked pull requests
+- [ ] Auto-merge
+- [ ] CODEOWNERS
+C. GitHub collaboration and project management
+- [ ] Issues
+- [ ] Issue templates
+- [ ] Labels
+- [ ] Milestones
+- [ ] Assignments
+- [ ] Discussions
+- [ ] Projects
+- [ ] Project boards
+- [ ] GitHub Wiki
+- [ ] Notifications
+- [ ] Mentions (@username)
+- [ ] GitHub Teams
+- [ ] Organizations
+- [ ] Forking and contributing to open-source projects
+- [ ] Managing contributors
+D. GitHub permissions and administration
+- [ ] Repository roles
+- [ ] Organization roles
+- [ ] Owner vs member
+- [ ] Read, Triage, Write, Maintain, Admin permissions
+- [ ] Team-based access
+- [ ] Outside collaborators
+- [ ] Branch protection rules
+- [ ] Repository rulesets
+- [ ] Required status checks
+- [ ] Required reviews
+- [ ] Required signed commits
+- [ ] Restrict direct pushes
+- [ ] Restrict force pushes
+- [ ] Restrict branch deletion
+- [ ] CODEOWNERS enforcement
+E. GitHub security
+- [ ] Two-factor authentication
+- [ ] Secret scanning
+- [ ] Push protection
+- [ ] Dependabot
+- [ ] Dependency graph
+- [ ] Dependabot security updates
+- [ ] Code scanning
+- [ ] CodeQL
+- [ ] Security advisories
+- [ ] Security policies
+- [ ] Vulnerability reporting
+- [ ] Fine-grained personal access tokens
+- [ ] SSH key management
+- [ ] GitHub Actions permissions
+- [ ] OIDC authentication
+- [ ] Least-privilege access
+- [ ] Secret management
+Read about GitHub pull request management and its rulesets, CODEOWNERS and branch protection capabilities. 
+GitHub Docs+1
+
+8. GitHub Actions and CI/CD integration
+Priority 1 for DevOps
+Since you're targeting DevOps and Cloud roles, don't skip this section.
+A. GitHub Actions fundamentals
+- [ ] What is GitHub Actions?
+- [ ] What is CI/CD?
+- [ ] Workflow
+- [ ] Event
+- [ ] Job
+- [ ] Step
+- [ ] Runner
+- [ ] Action
+- [ ] Workflow YAML
+- [ ] Workflow triggers
+- [ ] push event
+- [ ] pull_request event
+- [ ] workflow_dispatch
+- [ ] schedule
+- [ ] Job dependencies (needs)
+- [ ] Environment variables
+- [ ] Secrets
+- [ ] Contexts
+- [ ] Expressions
+- [ ] Artifacts
+- [ ] Caching
+- [ ] Matrix builds
+- [ ] Reusable workflows
+- [ ] Composite actions
+- [ ] Custom actions
+B. Advanced GitHub Actions
+- [ ] Self-hosted runners
+- [ ] Runner groups
+- [ ] Concurrency controls
+- [ ] Conditional execution
+- [ ] Job outputs
+- [ ] Workflow permissions
+- [ ] Environment protection rules
+- [ ] Deployment approvals
+- [ ] OIDC with AWS IAM
+- [ ] Container-based jobs
+- [ ] Service containers
+- [ ] Workflow debugging
+- [ ] Action version pinning
+- [ ] Supply-chain security
+- [ ] Reusable workflows across repositories
+C. DevOps integration
+Learn to implement:
+Real-world CI/CD pipeline
+Developer pushes code to GitHub
+
+GitHub Actions / Jenkins
+
+Trigger CI pipeline
+
+SonarQube + Unit Tests
+
+Quality checks and validation
+
+Docker Build + Docker Hub
+
+Build and publish image
+
+Kubernetes / EKS
+
+Deploy application
+
+Application deployed
+
+
+Understand how GitHub integrates with:
+- Jenkins
+- Docker Hub
+- SonarQube
+- Kubernetes
+- Argo CD
+- AWS CodeBuild
+- AWS CodePipeline
+- Terraform
+- Helm
+- AWS ECR
+- Amazon EKS
+GitHub Actions is itself a CI/CD platform, not just a GitHub automation feature. 
+GitHub Docs
+
+9. GitHub advanced and enterprise-level concepts
+Priority 2
+These topics help distinguish someone familiar with GitHub from someone capable of managing enterprise repositories.
+- [ ] GitHub Enterprise Cloud vs Server
+- [x] Enterprise accounts
+- [ ] Organization policies
+- [ ] Enterprise-managed users (concept)
+- [ ] SAML SSO
+- [ ] SCIM provisioning
+- [ ] Audit logs
+- [ ] IP allow lists
+- [ ] Repository rulesets at organization level
+- [ ] GitHub Apps vs OAuth Apps
+- [ ] GitHub REST API
+- [ ] GitHub GraphQL API
+- [ ] GitHub webhooks
+- [ ] Webhook payloads and events
+- [ ] GitHub CLI automation
+- [ ] GitHub Marketplace
+- [ ] Dependabot configuration
+- [ ] CODEOWNERS and ownership models
+- [ ] Monorepo governance
+- [ ] Repository templates
+- [ ] GitHub Actions reusable workflow governance
+- [ ] Artifact attestations
+- [ ] Software supply-chain security
+- [ ] SBOM fundamentals
+- [ ] Secret rotation and credential lifecycle
+10. Git and GitHub troubleshooting scenarios
+Must prepare for interviews
+Don't just read these. Actually reproduce the errors in a test repository and fix them.
+Interview scenario	What you should know
+Accidentally committed a secret	Remove exposure, rotate secret, clean history if necessary
+Accidentally deleted a branch	Reflog and branch recovery
+Push rejected	Fetch, integrate changes, resolve conflicts
+Non-fast-forward error	Understand remote/local history divergence
+Merge conflict	Resolve manually and complete merge
+Wrong commit pushed	Revert safely
+Wrong branch committed	Cherry-pick or reset depending on whether pushed
+Lost commits after reset	Reflog
+Huge repository clone	Shallow/partial clone, LFS
+Accidentally committed large files	History cleanup and Git LFS
+Need to remove sensitive file from history	git filter-repo and credential rotation
+Accidentally force-pushed	Recover references and coordinate with teammates
+Need to undo a merge	Revert merge with correct parent
+Need to find bug introduction	git bisect
+Need to preserve uncommitted changes	Git stash
+CI pipeline fails after PR	Inspect checks, logs, workflow permissions
+Developer bypasses review	Branch protection and rulesets
+Multiple developers modify same branch	Collaboration and conflict-management strategy
+GitHub Actions exposes a secret	Masking, permissions, secret rotation and incident response
+11. FAANG-level Git interview questions
+Here is the question bank I would use for preparation.
+Level 1 — Fundamentals
+1. What is Git and why is it distributed?
+2. Difference between Git and GitHub?
+3. What happens when you execute git add?
+4. What happens internally during git commit?
+5. What is the Git staging area?
+6. Difference between git fetch and git pull?
+7. Difference between git clone and git fork?
+8. What is HEAD?
+9. What is a detached HEAD?
+10. Difference between local and remote branches?
+Level 2 — Branching and merging
+11. Difference between merge and rebase?
+12. Explain fast-forward merge.
+13. Explain three-way merge.
+14. How does Git detect merge conflicts?
+15. How do you resolve conflicts?
+16. What happens during interactive rebase?
+17. What is squash merging?
+18. What is cherry-picking?
+19. What happens if you rebase a shared branch?
+20. What is the difference between Gitflow and trunk-based development?
+Level 3 — Recovery and troubleshooting
+21. Difference between reset, revert and restore?
+22. Difference between soft, mixed and hard reset?
+23. How do you recover a deleted branch?
+24. How do you recover a lost commit?
+25. How do you undo the last three commits?
+26. How do you undo a commit without losing file changes?
+27. How do you revert a merge commit?
+28. How do you identify which commit introduced a bug?
+29. How do you recover after accidentally deleting a file?
+30. What is git reflog?
+Level 4 — Git internals
+31. Explain Git's object model.
+32. What is the difference between blob and tree?
+33. What is a commit object?
+34. What is a packfile?
+35. How does Git calculate object hashes?
+36. What is the Git index?
+37. What is the difference between porcelain and plumbing commands?
+38. How does Git track branches?
+39. What happens internally during git push?
+40. How does Git store file history?
+Level 5 — GitHub and DevOps
+41. Explain the complete pull request lifecycle.
+42. What are branch protection rules?
+43. How do you prevent developers from pushing directly to main?
+44. What are GitHub Actions?
+45. Difference between a GitHub Action, workflow, job and runner?
+46. What are self-hosted runners?
+47. How do you securely authenticate GitHub Actions to AWS?
+48. What is OIDC?
+49. How do you implement GitOps using GitHub and Argo CD?
+50. How do you secure a GitHub repository against secret leaks?
+Level 6 — Advanced scenario questions
+51. Two developers have pushed changes to the same branch. How do you resolve the situation?
+52. Production has a critical bug. How do you create and deploy a hotfix?
+53. Your team has 100 developers. How would you structure branching and code reviews?
+54. How would you manage Git for 100 microservices?
+55. How do you maintain a monorepo with multiple teams?
+56. How would you reduce Git clone time for a huge repository?
+57. How do you prevent malicious code from entering the main branch?
+58. How do you implement mandatory security checks before merging?
+59. How do you roll back a bad deployment using Git?
+60. How would you design an enterprise GitHub workflow with CI/CD, access controls and auditability?
